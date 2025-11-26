@@ -1,8 +1,18 @@
-import pandas as pd
-from src.data_processing.process_soil import process_soil
-from src.model.train_model import train_xgboost_soil
+from src.model.train_model import train_catboost_full
+from src.data_processing.merge_all import merge_soil_prod_yield
 
-df = pd.read_csv("data/raw/soil_raw.csv")
-df_processed = process_soil(df)
+def main():
+    # ------------------- Загружаем и объединяем датасет -------------------
+    print("Объединяем таблицы...")
+    df_final = merge_soil_prod_yield()
+    print(f"Датасет готов. Размер: {df_final.shape}")
 
-model = train_xgboost_soil(df_processed)
+    # ------------------- Обучаем модель CatBoost -------------------
+    model = train_catboost_full(df_final)
+
+    # Модель уже сохраняется внутри train_catboost_full()
+    return model
+
+
+if __name__ == "__main__":
+    main()
